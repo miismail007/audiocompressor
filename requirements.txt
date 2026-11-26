@@ -1,2 +1,3 @@
-PySide6>=6.6
+# Essentials = QtCore/Gui/Widgets only; full PySide6 pulls in ~300 MB of WebEngine etc.
+PySide6-Essentials>=6.6
 imageio-ffmpeg>=0.5
