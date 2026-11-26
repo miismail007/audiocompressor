@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Voice Compressor</string>
+    <string name="share_target_label">Compress voice</string>
+    <string name="idle_hint">Pick a voice recording (or any audio/video file) to compress it to a small MP3.</string>
+    <string name="share_hint">Tip: you can also use Share → Voice Compressor from your recorder, WhatsApp or Files app.</string>
+    <string name="pick_file">Pick audio file</string>
+    <string name="pick_another">Pick another file</string>
+    <string name="reading_file">Reading file…</string>
+    <string name="compress">Compress</string>
+    <string name="compressing">Compressing…</string>
+    <string name="compressing_pct">Compressing… %1$d%%</string>
+    <string name="cancel">Cancel</string>
+    <string name="play">Play</string>
+    <string name="compress_another">Compress another file</string>
+    <string name="try_again">Try again</string>
+    <string name="original">Original</string>
+    <string name="compressed">Compressed</string>
+    <string name="saved">Saved</string>
+    <string name="saved_to">Saved to %1$s</string>
+    <string name="skipped_title">Already small. Keep the original</string>
+    <string name="skipped_body">This file (%1$s) is already smaller than a 32 kbps MP3 of it would be (%2$s). Re-encoding would make it bigger and worse, so nothing was saved.</string>
+    <string name="failed_title">Couldn\'t compress</string>
+    <string name="cancelled_title">Cancelled</string>
+    <string name="cancelled_body">Nothing was saved.</string>
+    <string name="busy">Already compressing a file. Wait for it to finish or cancel it.</string>
+    <string name="share_no_file">Nothing to compress was shared.</string>
+    <string name="cannot_read">Can\'t read this file.</string>
+    <string name="no_player">No app installed that can play MP3.</string>
+    <string name="storage_permission_needed">Storage permission is needed to save to the Music folder.</string>
+    <string name="channel_progress">Compression progress</string>
+    <string name="channel_result">Compression finished</string>
+    <string name="notif_compressing">Compressing</string>
+    <string name="notif_done">Compressed</string>
+    <string name="notif_skipped">Already small, nothing saved</string>
+    <string name="notif_failed">Compression failed</string>
+</resources>
