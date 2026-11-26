@@ -32,6 +32,8 @@ GREEN = QColor("#2e7d32")
 RED = QColor("#c62828")
 
 PENDING, RUNNING, DONE, FAILED, CANCELLED = "Waiting", "Running", "Done", "Failed", "Cancelled"
+SKIPPED = "Skipped"
+GREY = QColor("#757575")
 
 
 @dataclass
@@ -312,6 +314,11 @@ class MainWindow(QMainWindow):
         if job not in self.running:  # already handled (cancelled / failed to start)
             return
         ok = code == 0 and job.part.exists()
+        if ok and job.part.stat().st_size >= job.size_in:
+            # Source was already at or below 32 kbps: re-encoding only makes it
+            # bigger and worse. Discard the result and leave the original alone.
+            self._skip(job, job.part.stat().st_size)
+            return
         if ok:
             try:
                 os.replace(job.part, job.dst)
@@ -339,6 +346,23 @@ class MainWindow(QMainWindow):
             err.setText("Error")
             err.setForeground(QBrush(RED))
             err.setToolTip(job.error)
+        self._pump()
+
+    def _skip(self, job: Job, would_be: int) -> None:
+        if job in self.running:
+            self.running.remove(job)
+        if job.process is not None:
+            job.process.deleteLater()
+            job.process = None
+        self._delete_part(job)
+        job.error = (f"Already smaller than a 32 kbps MP3 would be "
+                     f"({encoder.human_size(job.size_in)} vs {encoder.human_size(would_be)}). "
+                     f"Nothing was written; keep the original.")
+        self._set_status(job, SKIPPED, 100)
+        note = self.table.item(job.row, COL_SAVED)
+        note.setText("Already small")
+        note.setForeground(QBrush(GREY))
+        note.setToolTip(job.error)
         self._pump()
 
     def _cancel(self) -> None:
@@ -404,10 +428,7 @@ class MainWindow(QMainWindow):
         if job.size_in > 0:
             pct = (1 - job.size_out / job.size_in) * 100
             saved.setText(f"{pct:.0f}%")
-            saved.setForeground(QBrush(GREEN if pct >= 0 else RED))
-            if pct < 0:
-                saved.setToolTip("Output is larger: the source was already "
-                                 "smaller than 32 kbps. Keep the original.")
+            saved.setForeground(QBrush(GREEN))
 
     def _refresh(self) -> None:
         busy = bool(self.running)
@@ -436,6 +457,9 @@ class MainWindow(QMainWindow):
             pct = (1 - after / before) * 100 if before else 0
             text += (f"  ·  {encoder.human_size(before)} → {encoder.human_size(after)}"
                      f"  ({pct:.0f}% smaller)")
+        skipped = sum(1 for j in self.jobs if j.status == SKIPPED)
+        if skipped:
+            text += f"  ·  {skipped} skipped (already small)"
         if failed:
             text += f"  ·  {failed} failed (hover for details)"
         self.summary.setText(text)

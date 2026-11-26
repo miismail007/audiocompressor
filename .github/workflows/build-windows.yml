@@ -1,0 +1,46 @@
+name: Build Windows exe
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Unit tests
+        run: pytest -q
+
+      - name: Build exe
+        shell: cmd
+        run: build.bat
+
+      - name: Self-test the frozen exe
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP "selftest"
+          # GUI-subsystem exe: Start-Process -Wait is needed to get its exit code.
+          $p = Start-Process -FilePath "dist\VoiceCompressor\VoiceCompressor.exe" `
+               -ArgumentList "--selftest", "`"$out`"" -Wait -PassThru
+          Get-Content (Join-Path $out "selftest.log")
+          if ($p.ExitCode -ne 0) { throw "Self-test failed with exit code $($p.ExitCode)" }
+          if (-not (Test-Path (Join-Path $out "tone.mp3"))) { throw "No MP3 produced" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoiceCompressor-windows
+          path: dist/VoiceCompressor/
+          if-no-files-found: error

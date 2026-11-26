@@ -14,7 +14,7 @@ Drop files or folders onto the window, choose an output folder, click **Compress
 
 At 32 kbps, LAME low-passes to roughly 7–8 kHz. That's plenty for speech intelligibility, but resampling to 22.05 kHz first avoids wasting bits on a 44.1/48 kHz signal. Expect about **14 MB per hour** of audio.
 
-If a source is already below 32 kbps (e.g. a phone AMR/Opus recording), the MP3 will be *larger*. The **Saved** column turns red in that case, and you should keep the original.
+If a source is already below 32 kbps (e.g. a phone AMR/Opus recording), re-encoding would make it *bigger and worse*. Such files are **skipped**: nothing is written to the output folder and the row shows "Already small". Keep the original in that case.
 
 ## Run from source
 
@@ -36,6 +36,10 @@ build.bat
 Output: `dist\VoiceCompressor\VoiceCompressor.exe` (one folder, ~100 MB including ffmpeg). Zip the whole `dist\VoiceCompressor` folder to distribute it.
 
 The exe is unsigned, so Windows SmartScreen will warn on first run ("More info → Run anyway"). Removing that warning requires a code-signing certificate.
+
+## CI / downloadable build
+
+`.github/workflows/build-windows.yml` runs on every push on `windows-latest`. It runs the tests, builds the exe, then runs `VoiceCompressor.exe --selftest <dir>`. That headless check makes the frozen exe find its bundled ffmpeg, encode a tone and verify the output is 22.05 kHz mono 32 kb/s. Download the build from the run's **Artifacts** section (`VoiceCompressor-windows`).
 
 ## Tests
 
